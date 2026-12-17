@@ -361,12 +361,22 @@ function callIfPresent(target: unknown, method: string): unknown {
  * not dispose the orbit controls: their `keydown` listener on `window` (and,
  * mid-drag, `mousemove`/`mouseup` on `document`) stays registered and keeps the
  * preview reachable after it is deleted.
+ *
+ * Blockbench's own `OrbitControls#dispose` names an `onContextMenu` handler that
+ * does not exist (seen through 5.2.4), so it throws before removing anything and
+ * the view could never be deleted. A stand-in global lets it run to the end.
  */
 function disposePreview(preview: Preview): void {
   try {
     if (typeof Reflect.get(preview, "delete") === "function") preview.delete();
   } finally {
-    callIfPresent(Reflect.get(preview, "controls"), "dispose");
+    const missingHandler = !("onContextMenu" in globalThis);
+    if (missingHandler) Reflect.set(globalThis, "onContextMenu", () => {});
+    try {
+      callIfPresent(Reflect.get(preview, "controls"), "dispose");
+    } finally {
+      if (missingHandler) Reflect.deleteProperty(globalThis, "onContextMenu");
+    }
     // On 5.2 the context is already lost and this is skipped. A host whose
     // delete() leaves the context alive has it released here rather than at
     // garbage collection, while Chromium caps the live contexts of a page.

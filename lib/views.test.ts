@@ -273,6 +273,21 @@ test("deleting a view also disposes the orbit controls that Preview#delete leave
   ]);
 });
 
+test("a view can be deleted although Blockbench's OrbitControls#dispose names a missing onContextMenu", () => {
+  createOffscreenView({ ...size, id: "broken" });
+  let handler: unknown;
+  Reflect.set(hostPreview("mcp_offscreen_broken"), "controls", {
+    dispose() {
+      // Same free identifier lookup as Blockbench's code: throws a ReferenceError when nothing defines it.
+      handler = new Function("return onContextMenu")();
+    },
+  });
+  deleteOffscreenView("broken");
+  expect(typeof handler).toBe("function");
+  expect(getOffscreenViewCount()).toBe(0);
+  expect("onContextMenu" in globalThis).toBe(false);
+});
+
 test("a host whose Preview#delete keeps the WebGL context has it released on delete", () => {
   createOffscreenView({ ...size, id: "kept" });
   hostPreview("mcp_offscreen_kept").delete = () => {
