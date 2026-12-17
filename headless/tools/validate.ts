@@ -92,8 +92,8 @@ const validateAnimationsTool = defineTool({
   title: "Validate Animations",
   description: [
     "Checks animation clips by sampling them densely and measuring the posed geometry.",
-    "Gates: animated_bones_exist, keyframe_timing (out-of-range or colliding keys), ground_sink (parts dipping below the rest pose's lowest point), detachment (groups separating from the parent group they touch at rest).",
-    "Bezier keys are sampled linearly and Molang expressions other than plain numbers are skipped; both are listed in the result.",
+    "Gates: animated_bones_exist, keyframe_timing (out-of-range or colliding keys), number_notation (values like -8e-05, which Blockbench misreads), ground_sink (parts dipping below the rest pose's lowest point), detachment (groups separating from the parent group they touch at rest).",
+    "Bezier keys are sampled linearly and Molang expressions other than plain numbers are skipped; both are listed in the result, and summary.unchecked_channels counts the skipped channels, which passed does not cover.",
   ].join(" "),
   parameters: {
     file: fileParam,
@@ -116,7 +116,8 @@ const validateAnimationsTool = defineTool({
     return {
       revision,
       checked: report.checked,
-      summary: summarizeGates(report.results),
+      // Counted here too: "passed" says nothing about channels that could not be sampled.
+      summary: { ...summarizeGates(report.results), unchecked_channels: report.sampling.skippedChannels.length },
       gates: report.results,
       skipped_channels: report.sampling.skippedChannels,
       approximated_bezier: report.sampling.approximatedBezier,

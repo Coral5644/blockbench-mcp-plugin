@@ -129,7 +129,8 @@ export function applyKeyframeValues(
   keyframe: BBKeyframe,
   values: number[] | number
 ): void {
-  const vals = toVector3(values);
+  // Blockbench misreads exponent notation, which JavaScript uses below 1e-6; such offsets are invisible.
+  const vals = toVector3(values).map((value) => (Math.abs(value) < 1e-6 ? 0 : value));
   if (keyframe.uniform && new Set(vals).size > 1) {
     keyframe.uniform = false;
   }

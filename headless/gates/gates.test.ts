@@ -46,6 +46,18 @@ describe("geometry gates catch planted defects", () => {
     expect(violations(sameGroup, "interpenetration")).toEqual([]);
   });
 
+  test("rotated cubes are measured along their own axes, not by their enclosing boxes", () => {
+    // Two 10-unit bars turned 45 degrees lie side by side: their axis-aligned boxes overlap by several units.
+    const bars = (gap: number) => edit(creatureModel(), [
+      { op: "add_group", name: "ga", origin: [0, 40, 0] },
+      { op: "add_group", name: "gb", origin: [0, 40, 0] },
+      { op: "add_cube", name: "bar_a", from: [-5, 40, -1], to: [5, 42, 1], origin: [0, 40, 0], rotation: [0, 45, 0], parent: "ga" },
+      { op: "add_cube", name: "bar_b", from: [-5, 40, 1 + gap], to: [5, 42, 3 + gap], origin: [0, 40, 0], rotation: [0, 45, 0], parent: "gb" },
+    ]);
+    expect(violations(bars(0.1), "interpenetration")).toEqual([]);
+    expect(violations(bars(-1), "interpenetration")[0]?.message).toContain("by 1 units");
+  });
+
   test("broken mirror", () => {
     const doc = edit(creatureModel(), [{ op: "update_node", target: "leg_front_l_cube", from: [2.5, 0, -5], to: [4.5, 6, -3] }]);
     expect(violations(doc, "mirror")[0]?.targets).toEqual(["leg_front_l_cube", "leg_front_r_cube"]);
@@ -114,6 +126,16 @@ describe("differential self-test", () => {
 });
 
 describe("animation gates", () => {
+  test("scientific notation is an error, and set_keyframe never writes it", () => {
+    const tiny = edit(creatureModel(true), [{ op: "set_keyframe", animation: "animation.creature.walk", bone: "head", channel: "position", time: 0, value: [8e-8, "-8e-05", "query.anim_time"] }]);
+    const key = Object.values(tiny.animations?.[0]?.animators ?? {}).find((animator) => animator.name === "head")?.keyframes[0];
+    expect(key?.data_points[0]).toEqual({ x: "0", y: "-0.00008", z: "query.anim_time" });
+    const notation = (doc: typeof tiny) => runAnimationGates(doc).results.find((result) => result.id === "number_notation")?.violations;
+    expect(notation(tiny)).toEqual([]);
+    if (key) key.data_points = [{ x: "-8e-05", y: "query.anim_time * 2", z: "0" }];
+    expect(notation(tiny)?.[0]?.message).toContain("head: position keyframe at 0s");
+  });
+
   test("a clean walk passes", () => {
     const report = runAnimationGates(creatureModel(true));
     expect(report.checked).toEqual(["animation.creature.walk"]);

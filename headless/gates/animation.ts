@@ -67,6 +67,9 @@ export function setGap(a: readonly IAabb[], b: readonly IAabb[]): number {
   return Math.min(Infinity, ...a.flatMap((boxA) => b.map((boxB) => boxGap(boxA, boxB))));
 }
 
+/** A number in exponent form, the whole value or inside an expression. */
+const SCIENTIFIC_NOTATION = /(?:^|[^\w.])\d*\.?\d+e[+-]?\d+/i;
+
 /** Keyframes for missing bones, out-of-range times, unknown channels, and duplicates. */
 function gateStructure(animations: readonly IAnimation[], index: IModelIndex): IGateResult[] {
   const missingBones = animations.flatMap((animation) =>
@@ -88,9 +91,19 @@ function gateStructure(animations: readonly IAnimation[], index: IModelIndex): I
       return [...outOfRange, ...duplicates];
     }),
   );
+  // Blockbench's Molang parser reads "-8e-05" as -8e minus 05 and returns -5, so the bone jumps.
+  const notationIssues = animations.flatMap((animation) =>
+    Object.entries(animation.animators).flatMap(([id, animator]) => {
+      const bone = animator.name || id;
+      return animator.keyframes
+        .filter((key) => key.data_points.some((point) => [point.x, point.y, point.z].some((value) => typeof value === "string" && SCIENTIFIC_NOTATION.test(value))))
+        .map((key) => ({ message: `${animation.name} / ${bone}: ${key.channel} keyframe at ${key.time}s uses scientific notation; write it as a plain decimal.`, targets: [bone] }));
+    }),
+  );
   return [
     gateResult("animated_bones_exist", "Animators target groups that exist", "error", missingBones),
     gateResult("keyframe_timing", "Keyframes lie inside the clip and do not collide", "warning", keyIssues),
+    gateResult("number_notation", "Keyframe values avoid scientific notation", "error", notationIssues),
   ];
 }
 

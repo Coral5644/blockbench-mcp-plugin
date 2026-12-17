@@ -24,7 +24,8 @@
 import { blockCenter, BLOCK_CELL_SIZE, checkBlockBounds, OVERSIZED_BLOCK_MAX_CENTER_OFFSET, OVERSIZED_BLOCK_MAX_SIZE } from "@/lib/block-grid";
 import { type IBBModel, type IElement, isCube, type Vec3 } from "../document/schema";
 import { ancestorsOf, type IModelIndex, indexModel, nodeName } from "../document/tree";
-import { aabbSize, elementBoxes, type IAabb, overlapPerAxis, round, roundVec } from "../geometry/bounds";
+import { aabbSize, elementBoxes, elementWorldPoints, groupTransforms, type IAabb, overlapPerAxis, round, roundVec } from "../geometry/bounds";
+import { boxPenetration } from "../geometry/obb";
 import { gateResult, type IGateResult, type IGateViolation, skippedGate } from "./types";
 
 /** Which block-size rule `block_limits` enforces. */
@@ -203,8 +204,13 @@ function materialOf(element: IElement, key: MaterialKey): string {
   return "none";
 }
 
-/** Deep overlaps between parts of different groups. */
+/** Deep overlaps between parts of different groups. Axis-aligned boxes filter the pairs; rotated cubes are then measured exactly. */
 function gateInterpenetration({ index, boxes, options }: IGateContext): IGateResult {
+  const transforms = groupTransforms(index);
+  const cornersOf = (uuid: string): Vec3[] | undefined => {
+    const element = index.elements.get(uuid);
+    return element && isCube(element) ? elementWorldPoints(index, element, transforms) : undefined;
+  };
   const entries = [...boxes].map(([uuid, box]) => {
     const element = index.elements.get(uuid);
     return {
@@ -219,7 +225,10 @@ function gateInterpenetration({ index, boxes, options }: IGateContext): IGateRes
     entries.slice(i + 1).flatMap((b): IGateViolation[] => {
       const sameMaterial = options.materialKey !== "none" && a.material === b.material;
       if (a.group === b.group || sameMaterial) return [];
-      const depth = Math.min(...overlapPerAxis(a.box, b.box));
+      const boxDepth = Math.min(...overlapPerAxis(a.box, b.box));
+      if (boxDepth <= options.interpenetrationDepth) return [];
+      const [cornersA, cornersB] = [cornersOf(a.uuid), cornersOf(b.uuid)];
+      const depth = cornersA && cornersB ? Math.min(boxDepth, boxPenetration(cornersA, cornersB)) : boxDepth;
       if (depth <= options.interpenetrationDepth) return [];
       return [{ message: `${a.name} and ${b.name} (different groups) interpenetrate by ${round(depth, 2)} units.`, targets: [a.name, b.name] }];
     }),

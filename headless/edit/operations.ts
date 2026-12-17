@@ -613,11 +613,18 @@ function updateAnimator(doc: IBBModel, animationRef: string, boneRef: string, ed
 
 const sameSlot = (key: IKeyframe, channel: string, time: number): boolean => key.channel === channel && Math.abs(key.time - time) < 1e-6;
 
+/** Blockbench misreads exponent notation, which JavaScript uses below 1e-6; such offsets are invisible, so they become 0. */
+function plainDecimal(value: string | number): string {
+  const number = typeof value === "number" || /^\s*[+-]?\d*\.?\d+e[+-]?\d+\s*$/i.test(value) ? Number(value) : undefined;
+  if (number === undefined) return String(value);
+  return String(Math.abs(number) < 1e-6 ? 0 : number);
+}
+
 function applySetKeyframe(doc: IBBModel, op: z.infer<typeof setKeyframeOp>): [IBBModel, IOperationResult] {
   const [x, y, z] = op.value;
   const keyframe: IKeyframe = {
     channel: op.channel,
-    data_points: [{ x: String(x), y: String(y), z: String(z) }],
+    data_points: [{ x: plainDecimal(x), y: plainDecimal(y), z: plainDecimal(z) }],
     uuid: crypto.randomUUID(),
     time: op.time,
     color: -1,
