@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { candidatePaths, launchBlockbench, launchCommand, launchEnv, locateBlockbench, waitForEndpoint } from "./desktop";
+import { candidatePaths, executableFromAssociation, launchBlockbench, launchCommand, launchEnv, locateBlockbench, waitForEndpoint } from "./desktop";
 
 const none = (): null => null;
 
@@ -31,6 +31,14 @@ describe("locateBlockbench", () => {
 
   test("a missing explicit path is an error, not a silent fallback to another install", () => {
     expect(() => locateBlockbench("/missing", "linux", { BLOCKBENCH_PATH: "/y/bb" }, existing(["/y/bb"]), none)).toThrow(/does not exist/);
+  });
+
+  test("an install in a custom folder is found through the .bbmodel file association", () => {
+    const exe = executableFromAssociation('\r\n    (Default)    REG_SZ    D:\\My Apps\\Blockbench\\Blockbench.exe "%1"\r\n');
+    expect(exe).toBe("D:\\My Apps\\Blockbench\\Blockbench.exe");
+    expect(executableFromAssociation("")).toBeUndefined();
+    expect(locateBlockbench(undefined, "win32", {}, existing([exe ?? ""]), none, () => exe)).toBe(exe);
+    expect(locateBlockbench(undefined, "win32", {}, existing([]), none, () => exe)).toBeUndefined();
   });
 
   test("returns undefined when nothing is installed", () => {

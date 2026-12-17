@@ -15,7 +15,7 @@
  * @module
  */
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -74,8 +74,21 @@ export function candidatePaths(platform: NodeJS.Platform, env: Env): string[] {
   return byPlatform[platform] ?? byPlatform.linux ?? [];
 }
 
+/** Executable in a `reg query` answer for a file association, such as `REG_SZ  D:\\Apps\\Blockbench.exe "%1"`. */
+export function executableFromAssociation(output: string): string | undefined {
+  return /REG_SZ\s+"?(.+?\.exe)/i.exec(output)?.[1];
+}
+
+/** The program Windows opens `.bbmodel` files with, which finds installs in a custom folder. */
+function associatedExecutable(): string | undefined {
+  if (process.platform !== "win32") return undefined;
+  const { stdout } = spawnSync("reg", ["query", "HKCR\\Blockbench Project\\shell\\open\\command", "/ve"], { encoding: "utf8", windowsHide: true, timeout: 5000 });
+  return executableFromAssociation(stdout ?? "");
+}
+
 /**
- * Locates Blockbench: the explicit path, then `$BLOCKBENCH_PATH`, then `blockbench` on PATH, then standard locations.
+ * Locates Blockbench: the explicit path, then `$BLOCKBENCH_PATH`, then `blockbench` on PATH, then standard locations,
+ * then the Windows `.bbmodel` file association.
  *
  * @returns The first existing candidate, or undefined.
  * @throws Error when an explicit path is given but missing, rather than silently launching some other install.
@@ -86,11 +99,15 @@ export function locateBlockbench(
   env: Env = process.env,
   exists: (path: string) => boolean = existsSync,
   which: (name: string) => string | null = (name) => Bun.which(name),
+  associated: () => string | undefined = associatedExecutable,
 ): string | undefined {
   if (explicit !== undefined && !exists(explicit)) throw new Error(`--blockbench points to ${explicit}, which does not exist.`);
   const onPath = which("blockbench") ?? undefined;
   const candidates = [explicit, env.BLOCKBENCH_PATH, onPath, ...candidatePaths(platform, env)].filter((path): path is string => Boolean(path));
-  return candidates.find((path) => exists(path));
+  const found = candidates.find((path) => exists(path));
+  if (found) return found;
+  const registered = associated();
+  return registered && exists(registered) ? registered : undefined;
 }
 
 /** The command line for starting Blockbench, with `file` as the last argument so a running instance opens it. */
