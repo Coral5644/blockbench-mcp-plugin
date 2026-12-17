@@ -1,6 +1,6 @@
 {
-  "version": "1.10.0",
-  "generatedAt": "2026-10-15T21:27:49.261Z",
+  "version": "1.10.1",
+  "generatedAt": "2026-12-17T17:49:06.961Z",
   "tools": [
     {
       "name": "place_cube",
@@ -2124,6 +2124,75 @@
                 "type": "string",
                 "description": "Case-insensitive substring filter on variable names, e.g. 'camera'.",
                 "markdownDescription": "Case-insensitive substring filter on variable names, e.g. 'camera'."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sample_animation",
+      "title": "Sample Animation",
+      "description": "Poses the model at many times in one call and returns each bone's world-space pivot position (units) and rotation (degrees, ZYX), as Blockbench previews it: Bezier curves, IK and Molang with the project's variable placeholders included. Works while the window is hidden. Restores the playhead, selected animation and mode; edits nothing.",
+      "status": "experimental",
+      "category": "Animation",
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "parameters": {
+        "$ref": "#/definitions/sample_animation",
+        "definitions": {
+          "sample_animation": {
+            "type": "object",
+            "properties": {
+              "animation_id": {
+                "type": "string",
+                "description": "Animation UUID or name. If not provided, uses current animation.",
+                "markdownDescription": "Animation UUID or name. If not provided, uses current animation."
+              },
+              "bones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Bone names to report; defaults to every bone this animation has keyframes for.",
+                "markdownDescription": "Bone names to report; defaults to every bone this animation has keyframes for."
+              },
+              "times": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 1000,
+                "description": "Exact times in seconds; overrides start, end and fps.",
+                "markdownDescription": "Exact times in seconds; overrides start, end and fps."
+              },
+              "start": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "First time in seconds.",
+                "markdownDescription": "First time in seconds."
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Last time in seconds; defaults to the animation length.",
+                "markdownDescription": "Last time in seconds; defaults to the animation length."
+              },
+              "fps": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 120,
+                "default": 20,
+                "description": "Samples per second between start and end.",
+                "markdownDescription": "Samples per second between start and end."
               }
             },
             "additionalProperties": false

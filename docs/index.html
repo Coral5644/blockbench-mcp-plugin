@@ -11,14 +11,14 @@
     <nav class="sidebar">
       <div class="sidebar-brand">
         <h1>Blockbench MCP</h1>
-        <p>v1.10.0 — API Reference</p>
+        <p>v1.10.1 — API Reference</p>
       </div>
 
       <input id="search" type="text" placeholder="Search tools..." class="search-input" />
 
       <div class="nav-group">
         <p class="nav-heading">Overview</p>
-        <a href="#tools" class="nav-link">Tools <span class="count">(147)</span></a>
+        <a href="#tools" class="nav-link">Tools <span class="count">(148)</span></a>
         <a href="#prompts" class="nav-link">Prompts <span class="count">(6)</span></a>
         <a href="#resources" class="nav-link">Resources <span class="count">(13)</span></a>
       </div>
@@ -28,7 +28,7 @@
         <a href="#cat-cubes" class="nav-link">Cubes <span class="count">(5)</span></a>
         <a href="#cat-camera-screenshots" class="nav-link">Camera &amp; Screenshots <span class="count">(7)</span></a>
         <a href="#cat-capabilities" class="nav-link">Capabilities <span class="count">(1)</span></a>
-        <a href="#cat-animation" class="nav-link">Animation <span class="count">(9)</span></a>
+        <a href="#cat-animation" class="nav-link">Animation <span class="count">(10)</span></a>
         <a href="#cat-armature" class="nav-link">Armature <span class="count">(17)</span></a>
         <a href="#cat-display-settings" class="nav-link">Display Settings <span class="count">(3)</span></a>
         <a href="#cat-elements" class="nav-link">Elements <span class="count">(9)</span></a>
@@ -52,9 +52,9 @@
     <main class="main">
       <header class="page-header">
         <h1>Blockbench MCP Plugin</h1>
-        <p class="subtitle">API Reference — v1.10.0</p>
+        <p class="subtitle">API Reference — v1.10.1</p>
         <nav class="stats">
-          <a href="#tools"><strong>147</strong> tools (44 stable, 103 experimental)</a>
+          <a href="#tools"><strong>148</strong> tools (44 stable, 104 experimental)</a>
           <a href="#prompts"><strong>6</strong> prompts</a>
           <a href="#resources"><strong>13</strong> resources</a>
         </nav>
@@ -1096,6 +1096,60 @@
       <td class="col-type">string</td>
       <td><span class="param-optional">optional</span></td>
       <td class="col-desc">Case-insensitive substring filter on variable names, e.g. 'camera'.</td>
+    </tr></tbody>
+    </table>
+      </div>
+    </div>
+<div id="tool-sample_animation" class="card tool-card">
+      <div class="card-header">
+        <h3 class="card-name">sample_animation</h3>
+        <div class="card-badges">
+          <span class="badge badge-experimental">experimental</span>
+          <span class="badge badge-readonly">read-only</span>
+        </div>
+      </div>
+      <p class="card-title">Sample Animation</p>
+      <p class="card-desc">Poses the model at many times in one call and returns each bone's world-space pivot position (units) and rotation (degrees, ZYX), as Blockbench previews it: Bezier curves, IK and Molang with the project's variable placeholders included. Works while the window is hidden. Restores the playhead, selected animation and mode; edits nothing.</p>
+      <div class="overflow-x">
+        <table class="param-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Required</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody><tr>
+      <td class="col-name">animation_id</td>
+      <td class="col-type">string</td>
+      <td><span class="param-optional">optional</span></td>
+      <td class="col-desc">Animation UUID or name. If not provided, uses current animation.</td>
+    </tr><tr>
+      <td class="col-name">bones</td>
+      <td class="col-type">string[]</td>
+      <td><span class="param-optional">optional</span></td>
+      <td class="col-desc">Bone names to report; defaults to every bone this animation has keyframes for. <span class="param-meta">[minItems: 1, maxItems: 100]</span></td>
+    </tr><tr>
+      <td class="col-name">times</td>
+      <td class="col-type">number[]</td>
+      <td><span class="param-optional">optional</span></td>
+      <td class="col-desc">Exact times in seconds; overrides start, end and fps. <span class="param-meta">[minItems: 1, maxItems: 1000]</span></td>
+    </tr><tr>
+      <td class="col-name">start</td>
+      <td class="col-type">number</td>
+      <td><span class="param-optional">optional</span></td>
+      <td class="col-desc">First time in seconds. <span class="param-meta">(default: <code>0</code>) [min: 0]</span></td>
+    </tr><tr>
+      <td class="col-name">end</td>
+      <td class="col-type">number</td>
+      <td><span class="param-optional">optional</span></td>
+      <td class="col-desc">Last time in seconds; defaults to the animation length. <span class="param-meta">[min: 0]</span></td>
+    </tr><tr>
+      <td class="col-name">fps</td>
+      <td class="col-type">number</td>
+      <td><span class="param-optional">optional</span></td>
+      <td class="col-desc">Samples per second between start and end. <span class="param-meta">(default: <code>20</code>) [max: 120]</span></td>
     </tr></tbody>
     </table>
       </div>
@@ -6301,7 +6355,7 @@
       </section>
 
       <footer class="page-footer">
-        Generated 2026-10-15T21:27:49.261Z from Zod schemas
+        Generated 2026-12-17T17:49:06.961Z from Zod schemas
       </footer>
     </main>
   </div>

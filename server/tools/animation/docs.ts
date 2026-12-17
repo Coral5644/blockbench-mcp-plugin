@@ -10,6 +10,7 @@ import {
   animationCopyPasteParameters,
   variablePlaceholdersParameters,
   listMolangVariablesParameters,
+  sampleAnimationParameters,
 } from "./schemas";
 
 /**
@@ -20,7 +21,8 @@ import {
  * contract: `[0]` create_animation, `[1]` manage_keyframes,
  * `[2]` animation_graph_editor, `[3]` bone_rigging, `[4]` animation_timeline,
  * `[5]` batch_keyframe_operations, `[6]` animation_copy_paste,
- * `[7]` variable_placeholders, `[8]` list_molang_variables.
+ * `[7]` variable_placeholders, `[8]` list_molang_variables,
+ * `[9]` sample_animation.
  */
 export const animationToolDocs: IToolSpec[] = [
   {
@@ -127,6 +129,18 @@ export const animationToolDocs: IToolSpec[] = [
       readOnlyHint: true,
     },
     parameters: listMolangVariablesParameters,
+    status: STATUS_EXPERIMENTAL,
+  },
+  {
+    name: "sample_animation",
+    condition: { project: true, features: ["animation_mode"] },
+    description:
+      "Poses the model at many times in one call and returns each bone's world-space pivot position (units) and rotation (degrees, ZYX), as Blockbench previews it: Bezier curves, IK and Molang with the project's variable placeholders included. Works while the window is hidden. Restores the playhead, selected animation and mode; edits nothing.",
+    annotations: {
+      title: "Sample Animation",
+      readOnlyHint: true,
+    },
+    parameters: sampleAnimationParameters,
     status: STATUS_EXPERIMENTAL,
   },
 ];

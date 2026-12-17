@@ -385,6 +385,19 @@ export const variablePlaceholdersParameters = z.object({
   variable: z.string().min(1).optional().describe("Variable to delete for remove."),
 });
 
+/** Most times one `sample_animation` call may pose the model at; it blocks the editor while it runs. */
+export const MAX_ANIMATION_SAMPLES = 1000;
+
+/** Input for `sample_animation`: which bones to read, at explicit times or on an even grid. */
+export const sampleAnimationParameters = z.object({
+  animation_id: animationIdOptionalSchema,
+  bones: z.array(z.string()).min(1).max(100).optional().describe("Bone names to report; defaults to every bone this animation has keyframes for."),
+  times: z.array(z.number().finite().nonnegative()).min(1).max(MAX_ANIMATION_SAMPLES).optional().describe("Exact times in seconds; overrides start, end and fps."),
+  start: z.number().finite().nonnegative().default(0).describe("First time in seconds."),
+  end: z.number().finite().nonnegative().optional().describe("Last time in seconds; defaults to the animation length."),
+  fps: z.number().finite().positive().max(120).default(20).describe("Samples per second between start and end."),
+});
+
 /** Input for `list_molang_variables`: optional name filter over Blockbench's built-in variables. */
 export const listMolangVariablesParameters = z.object({
   filter: z

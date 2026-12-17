@@ -8,6 +8,7 @@ import { registerAnimationTimelineTool } from "@/server/tools/animation/timeline
 import { registerBatchKeyframeOperationsTool } from "@/server/tools/animation/batch";
 import { registerAnimationCopyPasteTool } from "@/server/tools/animation/copy-paste";
 import { registerVariablePlaceholderTools } from "@/server/tools/animation/variable-placeholders";
+import { registerSampleAnimationTool } from "@/server/tools/animation/sample";
 
 export {
   createAnimationParameters,
@@ -19,6 +20,7 @@ export {
   animationCopyPasteParameters,
   variablePlaceholdersParameters,
   listMolangVariablesParameters,
+  sampleAnimationParameters,
   variablePlaceholderEntrySchema,
 } from "@/server/tools/animation/schemas";
 export { animationToolDocs } from "@/server/tools/animation/docs";
@@ -36,4 +38,5 @@ export function registerAnimationTools(): void {
   registerBatchKeyframeOperationsTool();
   registerAnimationCopyPasteTool();
   registerVariablePlaceholderTools();
+  registerSampleAnimationTool();
 }
